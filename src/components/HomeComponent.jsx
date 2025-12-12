@@ -12,6 +12,7 @@ import CommunityPartners from './Network/CommunityPartners.jsx'
 import Researchers from './Network/Researchers.jsx'
 import CommunityProjects from './Network/CommunityProjects.jsx'
 import OfficeEngagement from './Network/OfficeEngagement.jsx'
+import EngagementMap from './Network/EngagementMap.jsx'
 
 
 function HomeComponent() {
@@ -37,6 +38,7 @@ function HomeComponent() {
 
                     <Route path="/network" element={<Navigate to="/network/community-partners" replace/>}/>
                     <Route path="network/community-partners" element={<CommunityPartners/>}/>
+                    <Route path="network/engagement-map" element={<EngagementMap/>}/>
                     <Route path="network/researchers" element={<Researchers/>}/>
                     <Route path="network/community-engaged-projects" element={<CommunityProjects/>}/>
                     <Route path="network/office-of-community-engagement" element={<OfficeEngagement/>}/>
