@@ -1,5 +1,5 @@
 import React, {useState} from "react";
-import { Typography, Box, Chip, TextField, FormControl, InputLabel, Select, MenuItem } from "@mui/material";
+import { Typography, Box, Chip, TextField, FormControl, InputLabel, Select, MenuItem, Button } from "@mui/material";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import mylistings from "../../data/dummydata.js";
 import instituteIconPng from "/assets/institute_map.png";
@@ -7,6 +7,8 @@ import {Icon} from "leaflet";
 import "leaflet/dist/leaflet.css";
 import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
 import SearchIcon from '@mui/icons-material/Search';
+import FavoriteIcon from '@mui/icons-material/Favorite';
+import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 
 function EngagementMap() {
   const defaultCenter = [33.753746, -84.38633];
@@ -44,13 +46,24 @@ function EngagementMap() {
   const [searchQuery, setSearchQuery] = useState("");
   const [stateLocationFilter, setStateLocationFilter] = useState("");
   const [listingTypeFilter, setListingTypeFilter] = useState("");
+  const [favorites, setFavorites] = useState([]);
+  const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
   const filteredListings = mylistings.filter((listing) => {
     const matchesSearch = listing.name.toLowerCase().includes(searchQuery.toLowerCase());
     const listingStateLocation = getStateLocationFromDivision(listing.division);
     const matchesStateLocation = stateLocationFilter === "" || listingStateLocation === stateLocationFilter;
     const matchesType = listingTypeFilter === "" || listing.listing_type.includes(listingTypeFilter);
-    return matchesSearch && matchesStateLocation && matchesType;
+    const matchesFavorites = !showFavoritesOnly || favorites.includes(listing.id);
+    return matchesSearch && matchesStateLocation && matchesType && matchesFavorites;
   }  );
+  
+  const toggleFavorite = (listingId) => {
+  setFavorites((prev) =>
+    prev.includes(listingId)
+      ? prev.filter((id) => id !== listingId)
+      : [...prev, listingId]
+  );
+  };
 
   return (
     <Box sx={{ height: "100vh", display: "flex", flexDirection: "column", margin: "25px" }}>
@@ -104,6 +117,28 @@ function EngagementMap() {
             ))}
           </Select>
         </FormControl>
+
+        <Button
+          variant={showFavoritesOnly ? "contained" : "outlined"}
+          size="small"
+          onClick={() => setShowFavoritesOnly(!showFavoritesOnly)}
+          startIcon={showFavoritesOnly ? <FavoriteIcon /> : <FavoriteBorderIcon />}
+          sx={{ 
+            minWidth: 150,
+            textTransform: 'none',
+            color: showFavoritesOnly ? 'white' : 'gray',
+            backgroundColor: showFavoritesOnly ? 'red' : 'transparent',
+            borderColor: showFavoritesOnly ? 'red' : 'gray',
+            '&:hover': {
+              backgroundColor: showFavoritesOnly ? 'darkred' : 'rgba(0, 0, 0, 0.1)',
+              borderColor: showFavoritesOnly ? 'red' : 'gray'
+            }
+          }}
+        >
+          {showFavoritesOnly ? `Favorites (${favorites.length})` : 'Show Favorites'}
+        </Button>
+
+
       </Box>
       </Box>
       
@@ -150,7 +185,28 @@ function EngagementMap() {
                       }} 
                     />
                   ))}
-                </Box>                  
+                </Box>   
+
+                <Box sx={{ display: 'flex', alignItems: 'center', mt: 1.5 }}>
+                  <Box
+                    onClick={() => toggleFavorite(listing.id)}
+                    sx={{ 
+                      display: 'flex', 
+                      alignItems: 'center', 
+                      cursor: 'pointer',
+                      gap: 0.5
+                    }}
+                  >
+                    {favorites.includes(listing.id) ? (
+                      <FavoriteIcon sx={{ fontSize: 20, color: 'red' }} />
+                    ) : (
+                      <FavoriteBorderIcon sx={{ fontSize: 20, color: 'gray' }} />
+                    )}
+                    <Typography variant="body2" sx={{ fontSize: '0.75rem' }}>
+                      {favorites.includes(listing.id) ? 'Added to Favorites' : 'Add to favorites'}
+                    </Typography>
+                  </Box>
+                </Box>               
               </Popup>
             </Marker>
           ))}
